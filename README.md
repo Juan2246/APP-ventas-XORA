@@ -1,10 +1,10 @@
-<img src="docs/brand.svg" width="76" height="76" alt="Símbolo de Brío">
+<img src="docs/brand.svg" width="76" height="76" alt="Símbolo de XoraMarket">
 
-# Brío · ventas e inventario
+# XoraMarket · ventas e inventario
 
 Hice esta aplicación para el negocio de mi familia, donde las ventas y el inventario se llevaban en facturas de papel. El reto estaba en el detalle: un mismo producto se vende por caja, por plancha o por cajetilla, y las existencias tienen que cuadrar en los tres casos.
 
-Brío reúne el punto de venta, las reposiciones y los reportes en una aplicación local. El código conserva el nombre `APP-ventas-XORA`; en versiones y capturas anteriores aparece como XoraMarket.
+XoraMarket reúne el punto de venta, las reposiciones y los reportes en una aplicación local. El repositorio es `APP-ventas-XORA`. XoraMarket es el nombre de la aplicación.
 
 **Python · Flask · SQLAlchemy · SQLite · Jinja2 · Bootstrap**
 
