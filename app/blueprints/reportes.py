@@ -5,11 +5,12 @@ las líneas de venta, porque ahí el coste ya está escalado a la unidad que se
 vendió. Sumar sobre la cabecera de la venta daría el ingreso, no el margen.
 """
 
-from datetime import date, timedelta
+from datetime import timedelta
 
 from flask import Blueprint, current_app, jsonify
-from sqlalchemy import extract, func
+from sqlalchemy import func
 
+from app import hora
 from app.extensions import db
 from app.models import Producto, Sale, SaleDetail, Variante
 
@@ -25,7 +26,7 @@ def _ingreso_del_dia(dia):
     """Suma de las ventas de una fecha (comparación textual, como guarda SQLite)."""
     return (
         db.session.query(func.sum(Sale.total))
-        .filter(func.date(Sale.fecha) == dia)
+        .filter(hora.dia_peru(Sale.fecha) == dia)
         .scalar()
         or 0
     )
@@ -33,8 +34,10 @@ def _ingreso_del_dia(dia):
 
 @bp.route("/api/reports")
 def api_reports():
-    hoy = date.today().strftime("%Y-%m-%d")
-    ayer = (date.today() - timedelta(days=1)).strftime("%Y-%m-%d")
+    fecha_hoy = hora.hoy_peru()
+    hoy = fecha_hoy.isoformat()
+    ayer = (fecha_hoy - timedelta(days=1)).isoformat()
+    mes, anio = hoy[:7], hoy[:4]
 
     # --- Tarjetas del día ---------------------------------------------------
     ingreso_hoy = _ingreso_del_dia(hoy)
@@ -42,14 +45,14 @@ def api_reports():
     ganancia_hoy = (
         db.session.query(func.sum(GANANCIA))
         .join(Sale)
-        .filter(func.date(Sale.fecha) == hoy)
+        .filter(hora.dia_peru(Sale.fecha) == hoy)
         .scalar()
         or 0
     )
 
     num_ventas = (
         db.session.query(func.count(Sale.id))
-        .filter(func.date(Sale.fecha) == hoy)
+        .filter(hora.dia_peru(Sale.fecha) == hoy)
         .scalar()
         or 0
     )
@@ -57,12 +60,9 @@ def api_reports():
 
     # --- Tendencia del mes en curso -----------------------------------------
     ventas_del_mes = (
-        db.session.query(func.date(Sale.fecha), func.sum(Sale.total))
-        .filter(
-            extract("year", Sale.fecha) == date.today().year,
-            extract("month", Sale.fecha) == date.today().month,
-        )
-        .group_by(func.date(Sale.fecha))
+        db.session.query(hora.dia_peru(Sale.fecha), func.sum(Sale.total))
+        .filter(hora.dia_peru(Sale.fecha).startswith(mes))
+        .group_by(hora.dia_peru(Sale.fecha))
         .all()
     )
 
@@ -73,7 +73,7 @@ def api_reports():
         .join(Variante)
         .join(Producto)
         .join(Sale)
-        .filter(extract("year", Sale.fecha) == date.today().year)
+        .filter(hora.dia_peru(Sale.fecha).startswith(anio))
         .group_by(Producto.categoria)
         .all()
     )

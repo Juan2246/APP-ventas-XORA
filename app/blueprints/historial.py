@@ -1,8 +1,8 @@
 """Historial de ventas, línea a línea."""
 
 from flask import Blueprint, current_app, jsonify, request
-from sqlalchemy import func
 
+from app import hora
 from app.extensions import db
 from app.models import Producto, Sale, SaleDetail, Variante
 
@@ -22,7 +22,7 @@ def api_history():
     consulta = db.session.query(SaleDetail).join(Sale).join(Variante).join(Producto)
 
     if fecha:
-        consulta = consulta.filter(func.date(Sale.fecha) == fecha)
+        consulta = consulta.filter(hora.dia_peru(Sale.fecha) == fecha)
     if busqueda:
         consulta = consulta.filter(Producto.nombre.ilike(f"%{busqueda}%"))
 
@@ -34,7 +34,7 @@ def api_history():
     return jsonify(
         [
             {
-                "fecha": linea.sale.fecha.strftime("%Y-%m-%d %H:%M"),
+                "fecha": hora.a_hora_peru(linea.sale.fecha).strftime("%Y-%m-%d %H:%M"),
                 "producto": linea.variante.producto.nombre,
                 "variante": f"{linea.variante.origen} - {linea.variante.diseno}",
                 "metodo": linea.sale.metodo_pago,

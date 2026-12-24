@@ -7,9 +7,8 @@ plancha o por caja se convierten a esa unidad antes de descontar. Así el
 inventario tiene una sola fuente de verdad.
 """
 
-from datetime import datetime
-
 from app.extensions import db
+from app.hora import ahora_utc
 
 
 class Producto(db.Model):
@@ -61,7 +60,7 @@ class Sale(db.Model):
     __tablename__ = "sales"
 
     id = db.Column(db.Integer, primary_key=True)
-    fecha = db.Column(db.DateTime, default=datetime.utcnow)
+    fecha = db.Column(db.DateTime, default=ahora_utc)
     total = db.Column(db.Float, default=0.0)
     metodo_pago = db.Column(db.String(50))
 
