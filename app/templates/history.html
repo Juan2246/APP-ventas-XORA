@@ -1,13 +1,15 @@
 {% extends 'base.html' %}
 
+{% block titulo %}Historial{% endblock %}
+
 {% block content %}
 <div class="card shadow-sm border-0">
     <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3 class="fw-bold text-dark"><i class="fas fa-history me-2"></i>Historial de Ventas</h3>
+        <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
+            <h1 class="h2">Historial de ventas</h1>
             <div class="d-flex gap-2">
-                <input type="date" id="filterDate" class="form-control" onchange="loadHistory()">
-                <input type="text" id="filterSearch" class="form-control" placeholder="Buscar producto..."
+                <input type="date" id="filterDate" aria-label="Filtrar por fecha" class="form-control" onchange="loadHistory()">
+                <input type="text" id="filterSearch" aria-label="Buscar producto" class="form-control" placeholder="Buscar producto..."
                     onkeyup="loadHistory()">
             </div>
         </div>
@@ -58,12 +60,12 @@
                 const profitClass = item.ganancia >= 0 ? 'text-success' : 'text-danger';
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td class="small text-muted">${item.fecha}</td>
+                    <td class="small text-muted">${escapar(item.fecha)}</td>
                     <td>
-                        <div class="fw-bold">${item.producto}</div>
-                        <div class="small text-muted">${item.variante}</div>
+                        <div class="fw-bold">${escapar(item.producto)}</div>
+                        <div class="small text-muted">${escapar(item.variante)}</div>
                     </td>
-                    <td><span class="badge bg-secondary bg-opacity-10 text-secondary border">${item.metodo}</span></td>
+                    <td><span class="badge bg-secondary bg-opacity-10 text-secondary border">${escapar(item.metodo)}</span></td>
                     <td class="text-center">${item.cantidad}</td>
                     <td>S/ ${item.precio_unitario.toFixed(2)}</td>
                     <td class="fw-bold">S/ ${item.total_venta.toFixed(2)}</td>
@@ -72,7 +74,7 @@
                 tbody.appendChild(tr);
             });
         } catch (error) {
-            console.error(error);
+            aviso('historyTable', 7);
         }
     }
 </script>

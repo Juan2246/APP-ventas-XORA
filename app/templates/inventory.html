@@ -1,9 +1,11 @@
 {% extends 'base.html' %}
 
+{% block titulo %}Inventario{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
     <div>
-        <h2 class="fw-bold">Gestión de Inventario</h2>
+        <h1 class="h2">Inventario</h1>
         <p class="text-muted">Administra tus productos y stock disponible.</p>
     </div>
     <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#addProductModal"
@@ -23,7 +25,7 @@
                         <th>Origen</th>
                         <th>Diseño</th>
                         <th class="text-center">Stock</th>
-                        <th>Precios Sug.</th>
+                        <th>Precios</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
@@ -37,11 +39,11 @@
 
 <!-- Add/Edit Product Modal -->
 <div class="modal fade" id="addProductModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow">
-            <div class="modal-header bg-primary text-white">
+            <div class="modal-header cabecera-modal">
                 <h5 class="modal-title" id="modalTitle"><i class="fas fa-box me-2"></i>Cargar Nueva Mercadería</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body p-4">
                 <form id="addProductForm">
@@ -51,7 +53,7 @@
                     <!-- Product Type Selector -->
                     <div class="row mb-3">
                         <div class="col-md-12">
-                            <label class="form-label fw-bold">Tipo de Producto</label>
+                            <label class="form-label fw-bold" for="selectProductType">Tipo de Producto</label>
                             <select class="form-select bg-light border-primary" name="tipo" id="selectProductType"
                                 onchange="toggleProductType()">
                                 <option value="general">General (Unitario)</option>
@@ -66,11 +68,11 @@
                             <h6 class="text-primary border-bottom pb-2">Información del Producto</h6>
                         </div>
                         <div class="col-md-8">
-                            <label class="form-label">Nombre del Producto</label>
+                            <label class="form-label" for="inputNombre">Nombre del Producto</label>
                             <input type="text" class="form-control" name="nombre" id="inputNombre" required>
                         </div>
                         <div class="col-md-4" id="container-categoria">
-                            <label class="form-label">Categoría</label>
+                            <label class="form-label" for="catSelect">Categoría</label>
                             <div class="input-group">
                                 <select class="form-select" name="categoria" id="catSelect">
                                     <!-- Loaded via JS -->
@@ -86,7 +88,7 @@
 
 
                         <div class="col-md-6">
-                            <label class="form-label">Origen</label>
+                            <label class="form-label" for="origSelect">Origen</label>
                             <div class="input-group">
                                 <select class="form-select" name="origen" id="origSelect">
                                     <!-- Loaded via JS -->
@@ -99,7 +101,7 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Diseño / Variante</label>
+                            <label class="form-label" for="inputDiseno">Diseño / Variante</label>
                             <input type="text" class="form-control" name="diseno" id="inputDiseno">
                         </div>
                     </div>
@@ -110,12 +112,12 @@
                             <h6 class="text-primary border-bottom pb-2">Configuración de Empaque</h6>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Planchas por Caja</label>
+                            <label class="form-label" for="inputPlanchasCaja">Planchas por Caja</label>
                             <input type="number" class="form-control" name="planchas_por_caja" id="inputPlanchasCaja"
                                 value="50" min="1" onchange="updateCalculations()">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Cajetillas por Plancha</label>
+                            <label class="form-label" for="inputCajetillasPlancha">Cajetillas por Plancha</label>
                             <input type="number" class="form-control" name="cajetillas_por_plancha"
                                 id="inputCajetillasPlancha" value="10" min="1" onchange="updateCalculations()">
                         </div>
@@ -130,7 +132,7 @@
                             <h6 class="text-primary border-bottom pb-2">Carga de Stock</h6>
                         </div>
                         <div class="col-md-3" id="divUnitType">
-                            <label class="form-label">Unidad de Carga</label>
+                            <label class="form-label" for="selectUnitType">Unidad de Carga</label>
                             <select class="form-select" name="unit_type" id="selectUnitType"
                                 onchange="updateCalculations()">
                                 <option value="caja">Caja</option>
@@ -145,12 +147,12 @@
                         </div>
 
                         <div class="col-md-3">
-                            <label class="form-label">Cantidad a Cargar</label>
+                            <label class="form-label" for="inputStock">Cantidad a Cargar</label>
                             <input type="number" class="form-control" name="stock" id="inputStock" required min="0"
                                 value="0" onchange="updateCalculations()">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label">Costo Total (Compra)</label>
+                            <label class="form-label" for="inputCostoTotal">Costo Total (Compra)</label>
                             <input type="number" class="form-control" name="costo_total" id="inputCostoTotal"
                                 step="0.01" min="0" placeholder="0.00" onchange="updateCalculations()">
                         </div>
@@ -170,17 +172,17 @@
                         </div>
 
                         <div class="col-md-4" id="divPriceBox">
-                            <label class="form-label">Precio Caja</label>
+                            <label class="form-label" for="inputPriceBox">Precio Caja</label>
                             <input type="number" class="form-control" name="precio_sugerido_caja" id="inputPriceBox"
                                 step="0.10" placeholder="0.00">
                         </div>
                         <div class="col-md-4" id="divPriceSheet">
-                            <label class="form-label">Precio Plancha</label>
+                            <label class="form-label" for="inputPriceSheet">Precio Plancha</label>
                             <input type="number" class="form-control" name="precio_sugerido_plancha"
                                 id="inputPriceSheet" step="0.10" placeholder="0.00">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label" id="lblPriceUnit">Precio Venta</label>
+                            <label class="form-label" id="lblPriceUnit" for="inputPricePack">Precio Venta</label>
                             <input type="number" class="form-control" name="precio_sugerido" id="inputPricePack"
                                 step="0.10" placeholder="0.00">
                         </div>
@@ -194,12 +196,12 @@
                             <div class="collapse mt-2" id="advancedCost">
                                 <div class="row">
                                     <div class="col-md-6">
-                                        <label class="form-label small">Costo Base por Unidad (Promedio)</label>
+                                        <label class="form-label small" for="inputPrecioCostoBase">Costo Base por Unidad (Promedio)</label>
                                         <input type="number" class="form-control form-control-sm" name="precio_costo"
                                             id="inputPrecioCostoBase" step="0.01">
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label small">Fecha Vencimiento</label>
+                                        <label class="form-label small" for="inputFecha">Fecha Vencimiento</label>
                                         <input type="date" class="form-control form-control-sm" name="fecha_vencimiento"
                                             id="inputFecha">
                                     </div>
@@ -224,7 +226,7 @@
         <div class="modal-content">
             <div class="modal-header bg-secondary text-white">
                 <h6 class="modal-title" id="manageModalTitle">Gestionar</h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body p-0">
                 <ul class="list-group list-group-flush" id="manageList">
@@ -251,12 +253,7 @@
         document.getElementById('actionType').value = 'new';
         document.getElementById('modalTitle').innerHTML = '<i class="fas fa-box me-2"></i>Cargar Nueva Mercadería';
 
-        // Enable everything
-        document.getElementById('inputNombre').readOnly = false;
-        document.getElementById('inputDiseno').readOnly = false;
-        document.getElementById('catSelect').disabled = false;
-        document.getElementById('origSelect').disabled = false;
-        document.getElementById('selectProductType').disabled = false;
+        bloquearFicha(false);
         document.getElementById('selectProductType').value = 'general'; // Default
 
         toggleProductType();
@@ -408,11 +405,12 @@
             const li = document.createElement('li');
             li.className = 'list-group-item d-flex justify-content-between align-items-center';
             li.innerHTML = `
-                <span>${item}</span>
-                <button class="btn btn-sm btn-outline-danger border-0" onclick="deleteOption('${type}', '${item}')">
+                <span>${escapar(item)}</span>
+                <button class="btn btn-sm btn-outline-danger border-0" aria-label="Eliminar ${escapar(item)}">
                     <i class="fas fa-trash-alt"></i>
                 </button>
             `;
+            li.querySelector('button').addEventListener('click', () => deleteOption(type, item));
             list.appendChild(li);
         });
     }
@@ -465,7 +463,7 @@
 
             data.forEach(item => {
                 // Determine display type
-                const isNested = (item.planchas_por_caja > 1 || item.cajetillas_por_plancha > 1); // Or check 'tipo' if exposed
+                const isNested = item.tipo === 'cigarreria';
 
                 let priceDisplay = '';
                 if (item.precio_sugerido_caja > 0) priceDisplay += `<div>Caja: S/ ${item.precio_sugerido_caja.toFixed(2)}</div>`;
@@ -474,10 +472,10 @@
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td class="ps-4 fw-bold text-dark">${item.nombre}</td>
-                    <td><span class="badge bg-light text-dark border">${item.categoria || '-'}</span></td>
-                    <td>${item.origen || '-'}</td>
-                    <td>${item.diseno || '-'}</td>
+                    <td class="ps-4 fw-bold text-dark">${escapar(item.nombre)}</td>
+                    <td><span class="badge bg-light text-dark border">${escapar(item.categoria || '-')}</span></td>
+                    <td>${escapar(item.origen || '-')}</td>
+                    <td>${escapar(item.diseno || '-')}</td>
                     <td class="text-center">
                         <span class="badge bg-info-subtle text-info-emphasis rounded-pill fs-7">
                             ${item.stock} un.
@@ -485,18 +483,20 @@
                     </td>
                     <td class="small">${priceDisplay}</td>
                     <td>
-                        <button class="btn btn-sm btn-outline-primary me-1" onclick='openRestockModal(${JSON.stringify(item)})' title="Reabastecer">
+                        <button class="btn btn-sm btn-outline-primary me-1" data-accion="reponer" title="Reabastecer" aria-label="Reabastecer ${escapar(item.nombre)}">
                             <i class="fas fa-plus"></i>
                         </button>
-                         <button class="btn btn-sm btn-outline-secondary" onclick='openEditModal(${JSON.stringify(item)})' title="Editar">
+                         <button class="btn btn-sm btn-outline-secondary" data-accion="editar" title="Editar" aria-label="Editar ${escapar(item.nombre)}">
                             <i class="fas fa-pencil-alt"></i>
                         </button>
                     </td>
                 `;
+                tr.querySelector('[data-accion="reponer"]').addEventListener('click', () => openRestockModal(item));
+                tr.querySelector('[data-accion="editar"]').addEventListener('click', () => openEditModal(item));
                 tbody.appendChild(tr);
             });
         } catch (error) {
-            console.error("Error loading inventory", error);
+            aviso('inventoryTable', 7);
         }
     }
 
@@ -506,12 +506,7 @@
         document.getElementById('actionType').value = 'restock';
         document.getElementById('variantId').value = item.id;
 
-        // Pre-select type based on existing config
-        // Ideally we assume backend returns 'tipo'. If not, infer.
-        // If config > 1 -> cigarreria
-        let type = 'general';
-        if (item.planchas_por_caja > 1 || item.cajetillas_por_plancha > 1) type = 'cigarreria';
-        // Or if backend exposes 'tipo' use that. (We should update API to expose it)
+        const type = item.tipo || 'general';
 
         document.getElementById('selectProductType').value = type;
         document.getElementById('selectProductType').disabled = true; // Cannot change type during restock easily
@@ -550,15 +545,25 @@
         modal.show();
     }
 
+    // Al reponer solo se elige cantidad y costo. Los demás modos la liberan.
+    function bloquearFicha(bloqueada) {
+        for (const id of ['inputNombre', 'inputDiseno', 'inputPlanchasCaja', 'inputCajetillasPlancha']) {
+            document.getElementById(id).readOnly = bloqueada;
+        }
+        for (const id of ['catSelect', 'origSelect', 'selectProductType']) {
+            document.getElementById(id).disabled = bloqueada;
+        }
+    }
+
     function openEditModal(item) {
+        bloquearFicha(false);
         const modal = new bootstrap.Modal(document.getElementById('addProductModal'));
         document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Editar Producto';
         document.getElementById('actionType').value = 'edit';
         document.getElementById('variantId').value = item.id;
 
         // Determine Type
-        let type = 'general';
-        if (item.planchas_por_caja > 1 || item.cajetillas_por_plancha > 1) type = 'cigarreria';
+        const type = item.tipo || 'general';
         document.getElementById('selectProductType').value = type;
         document.getElementById('selectProductType').disabled = false; // Can switch type in Edit
         toggleProductType();
@@ -599,7 +604,7 @@
         data.planchas_por_caja = parseInt(data.planchas_por_caja);
         data.cajetillas_por_plancha = parseInt(data.cajetillas_por_plancha);
         data.stock = parseFloat(data.stock);
-        data.costo_total = parseFloat(data.costo_total);
+        data.costo_total = parseFloat(data.costo_total) || 0;
         data.precio_sugerido_caja = parseFloat(data.precio_sugerido_caja) || 0;
         data.precio_sugerido_plancha = parseFloat(data.precio_sugerido_plancha) || 0;
         data.precio_sugerido = parseFloat(data.precio_sugerido) || 0;

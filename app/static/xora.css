@@ -1,0 +1,58 @@
+/* Identidad de XoraMarket, encima de Bootstrap. */
+@font-face {
+  font-family: 'Inter';
+  src: url('vendor/webfonts/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --tinta: #111831;
+  --azul: #3257d6;
+  --azul-oscuro: #2745b0;
+  --celeste: #8faeff;
+  --papel: #eef1f7;
+  --linea: #d6dcea;
+}
+
+body {
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3, h4, h5, h6 { color: inherit; font-weight: 650; letter-spacing: -0.015em; }
+
+.navbar { background: var(--tinta); padding-block: 0.7rem; }
+.navbar-brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; }
+.nav-link { font-weight: 500; padding-block: 0.65rem; }
+.navbar-dark .nav-link.active { color: var(--celeste); font-weight: 650; }
+
+.card { border: 1px solid var(--linea) !important; border-radius: 0.6rem; box-shadow: none !important; }
+.card.border-danger { border-left: 4px solid #c8453b !important; }
+.card-header { border-color: var(--linea); }
+.metrica { border-top: 4px solid var(--azul) !important; }
+.cabecera-modal { background: var(--tinta); color: #fff; }
+
+.btn-primary {
+  --bs-btn-bg: var(--azul);
+  --bs-btn-border-color: var(--azul);
+  --bs-btn-hover-bg: var(--azul-oscuro);
+  --bs-btn-hover-border-color: var(--azul-oscuro);
+  --bs-btn-active-bg: var(--azul-oscuro);
+  --bs-btn-disabled-bg: var(--azul);
+}
+.text-primary { color: var(--azul) !important; }
+#totalAmount { font-size: clamp(2.2rem, 5vw, 3.2rem); white-space: nowrap; }
+
+:focus-visible { outline: 3px solid var(--celeste); outline-offset: 2px; }
+
+@media (max-width: 576px) {
+  .table-responsive td, .table-responsive th { font-size: 0.875rem; }
+  .btn-sm { min-width: 2.75rem; min-height: 2.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

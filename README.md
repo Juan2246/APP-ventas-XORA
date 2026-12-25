@@ -27,6 +27,7 @@ Uso local. Todavía no tiene autenticación de usuarios: no debe exponerse direc
   siempre en la unidad base
 - Cálculo automático de coste unitario al ingresar un lote
 - Historial de ventas con la ganancia de cada línea
+- Funciona sin internet: tipografía, iconos y librerías van dentro del proyecto
 - Panel de reportes: ingresos y ganancia del día, ticket promedio, tendencia
   del mes, reparto por categoría, más vendidos y alertas de stock crítico
 
@@ -76,7 +77,9 @@ pantalla no implica volver a un archivo compartido por todo el sistema.
 │   ├── models.py            Modelo de datos
 │   ├── cli.py               Comandos de `flask` (init-db)
 │   ├── servicios/
-│   │   └── unidades.py      Conversión entre caja, plancha y cajetilla
+│   │   ├── unidades.py      Conversión entre caja, plancha y cajetilla
+│   │   └── validacion.py    Comprobación de los datos que llegan del navegador
+│   ├── static/              Estilos propios y librerías incluidas
 │   ├── blueprints/
 │   │   ├── paginas.py       Pantallas HTML
 │   │   ├── ventas.py        Búsqueda de artículos y registro de la venta
@@ -116,7 +119,9 @@ y todos los endpoints la comparten.
 pytest
 ```
 
-Las pruebas cubren la conversión de unidades, el descuento de stock, el alta y
+El servidor comprueba cada dato antes de guardarlo: rechaza cantidades negativas o con decimales, calcula él mismo el total de la venta y no deja que una carga nueva cambie el empaque de un producto que ya tiene stock (`app/servicios/validacion.py`).
+
+Las pruebas cubren la validación de datos, la conversión de unidades, el descuento de stock, el alta y
 reposición de mercadería, los catálogos, el historial y las métricas del panel.
 Corren sobre SQLite en memoria: no tocan la base de datos real.
 

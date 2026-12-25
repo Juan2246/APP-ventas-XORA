@@ -3,7 +3,7 @@
 {% block content %}
 <div class="row">
     <!-- Main Content: Search and Table -->
-    <div class="col-md-9">
+    <div class="col-lg-8">
         <div class="card shadow-sm mb-4 border-0">
             <div class="card-body p-4">
                 <!-- Search Bar -->
@@ -12,7 +12,7 @@
                         <span class="input-group-text bg-white border-end-0"><i
                                 class="fas fa-search text-primary"></i></span>
                         <input type="text" id="productSearch" class="form-control border-start-0"
-                            placeholder="Buscar producto por nombre, atributo..." autocomplete="off">
+                            placeholder="Buscar producto por nombre, atributo..." aria-label="Buscar producto" autocomplete="off">
                     </div>
                     <!-- Autocomplete Dropdown -->
                     <div id="searchResults" class="list-group position-absolute w-100 shadow-lg"
@@ -47,7 +47,7 @@
     </div>
 
     <!-- Sidebar: Totals and Actions -->
-    <div class="col-md-3">
+    <div class="col-lg-4">
         <div class="card shadow border-0 bg-white">
             <div class="card-body p-4 text-center">
                 <h6 class="text-uppercase text-muted fw-bold mb-3 ls-1">Total a Pagar</h6>
@@ -76,7 +76,7 @@
 
                 <!-- Cash Change Section -->
                 <div id="cashChangeContainer" class="mb-4 text-start bg-light p-3 rounded border">
-                    <label class="form-label fw-bold text-dark h5 mb-2">Paga con:</label>
+                    <label class="form-label fw-bold text-dark h5 mb-2" for="cashInput">Paga con:</label>
                     <div class="input-group input-group-lg mb-2">
                         <span class="input-group-text bg-white border-end-0 fw-bold">S/</span>
                         <input type="number" id="cashInput" class="form-control border-start-0 fw-bold fs-4"
@@ -89,7 +89,7 @@
                 </div>
 
                 <div class="d-grid gap-2">
-                    <button class="btn btn-success btn-lg py-3 shadow-success" onclick="finalizeSale()">
+                    <button class="btn btn-success btn-lg py-3 shadow-success" id="btnFinalizar" onclick="finalizeSale()">
                         <i class="fas fa-check-circle me-2"></i>Finalizar
                     </button>
                     <button class="btn btn-outline-danger" onclick="clearCart()">
@@ -144,12 +144,12 @@
                             const isNestedOption = item.id.toString().includes('_');
                             const badgeColor = isNestedOption ? 'bg-success' : 'bg-primary';
 
-                            const a = document.createElement('a');
-                            a.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3 mb-1 border rounded shadow-sm'; // Tactile: padding, spacing, shadow
-                            a.style.cursor = 'pointer';
+                            const a = document.createElement('button');
+                            a.type = 'button';
+                            a.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3 mb-1 border rounded shadow-sm';
                             a.innerHTML = `
                                 <div>
-                                    <span class="fs-5 fw-bold text-dark">${item.nombre_completo}</span><br>
+                                    <span class="fs-5 fw-bold text-dark">${escapar(item.nombre_completo)}</span><br>
                                     <small class="text-muted fs-6">Stock: ${item.stock}</small>
                                 </div>
                                 <span class="badge ${badgeColor} rounded-pill fs-6 px-3 py-2">S/ ${item.precio_sugerido.toFixed(2)}</span>
@@ -157,11 +157,15 @@
                             a.onclick = () => addToCart(item);
                             resultsResults.appendChild(a);
                         });
-                        resultsResults.style.display = 'block';
                     } else {
-                        resultsResults.style.display = 'none';
+                        const vacio = document.createElement('div');
+                        vacio.className = 'list-group-item p-3 text-muted';
+                        vacio.textContent = 'No hay productos con ese nombre.';
+                        resultsResults.appendChild(vacio);
                     }
-                });
+                    resultsResults.style.display = 'block';
+                })
+                .catch(() => Swal.fire('Sin respuesta', 'No se pudo buscar. Revisa que XoraMarket siga abierto.', 'error'));
         }, 300);
     });
 
@@ -219,20 +223,20 @@
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><span class="fw-medium">${item.name}</span></td>
+                <td><span class="fw-medium">${escapar(item.name)}</span></td>
                 <td>
                     <input type="number" class="form-control form-control-sm" style="width: 100px;" 
-                           value="${item.price.toFixed(2)}" step="0.5" 
+                           value="${item.price.toFixed(2)}" step="0.5" min="0" aria-label="Precio de ${escapar(item.name)}"
                            onchange="updatePrice(${index}, this.value)">
                 </td>
                 <td>
                     <input type="number" class="form-control form-control-sm" style="width: 80px;" 
-                           value="${item.qty}" min="1" max="${item.stock}" 
+                           value="${item.qty}" min="1" max="${item.stock}" aria-label="Cantidad de ${escapar(item.name)}"
                            onchange="updateQty(${index}, this.value)">
                 </td>
                 <td class="fw-bold">S/ ${subtotal.toFixed(2)}</td>
                 <td>
-                    <button class="btn btn-sm btn-outline-danger border-0" onclick="removeItem(${index})">
+                    <button class="btn btn-sm btn-outline-danger border-0" onclick="removeItem(${index})" aria-label="Quitar ${escapar(item.name)}">
                         <i class="fas fa-times"></i>
                     </button>
                 </td>
@@ -245,7 +249,7 @@
 
     window.updatePrice = (index, val) => {
         val = parseFloat(val);
-        if (val < 0) val = 0;
+        if (!(val >= 0)) val = 0;
         cart[index].price = val;
         renderCart();
     }
@@ -257,7 +261,7 @@
             Swal.fire('Error', `Stock insuficiente. Disponible: ${item.stock}`, 'error');
             val = item.stock;
         }
-        if (val < 1) val = 1;
+        if (!(val >= 1)) val = 1;
         cart[index].qty = val;
         renderCart();
     }
@@ -355,6 +359,11 @@
             }))
         };
 
+        // Un doble toque no debe cobrar dos veces.
+        const boton = document.getElementById('btnFinalizar');
+        if (boton.disabled) return;
+        boton.disabled = true;
+
         try {
             const res = await axios.post('/process_sale', payload);
             if (res.data.success) {
@@ -374,6 +383,8 @@
             console.error(err);
             const msg = err.response?.data?.message || 'Hubo un problema al procesar la venta.';
             Swal.fire('Error', msg, 'error');
+        } finally {
+            boton.disabled = false;
         }
     }
 </script>

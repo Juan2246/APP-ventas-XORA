@@ -14,4 +14,4 @@ app = create_app("development")
 if __name__ == "__main__":
     with app.app_context():
         inicializar_base_de_datos()
-    app.run(debug=True)
+    app.run(host="127.0.0.1", debug=True)

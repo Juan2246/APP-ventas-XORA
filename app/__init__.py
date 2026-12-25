@@ -29,6 +29,7 @@ def create_app(config=None):
     db.init_app(app)
     _registrar_blueprints(app)
     _registrar_comandos(app)
+    app.after_request(_cabeceras_seguras)
 
     return app
 
@@ -42,6 +43,18 @@ def _resolver_config(config):
     if isinstance(config, type) and issubclass(config, Config):
         return config()
     return config
+
+
+def _cabeceras_seguras(respuesta):
+    """La página solo carga lo suyo y nadie puede incrustarla en otra."""
+    respuesta.headers["Content-Security-Policy"] = (
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        "object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+    )
+    respuesta.headers["X-Content-Type-Options"] = "nosniff"
+    respuesta.headers["Referrer-Policy"] = "no-referrer"
+    return respuesta
 
 
 def _registrar_blueprints(app):

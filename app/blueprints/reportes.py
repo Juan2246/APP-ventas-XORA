@@ -101,13 +101,10 @@ def api_reports():
 
     alertas = []
     for producto, variante in criticos:
-        nombre_variante = f"{variante.origen}"
-        if variante.diseno:
-            nombre_variante += f" - {variante.diseno}"
         alertas.append(
             {
                 "producto": producto.nombre,
-                "variante": nombre_variante,
+                "variante": variante.descripcion,
                 "stock": int(variante.stock),
             }
         )

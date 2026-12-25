@@ -36,7 +36,7 @@ def api_history():
             {
                 "fecha": hora.a_hora_peru(linea.sale.fecha).strftime("%Y-%m-%d %H:%M"),
                 "producto": linea.variante.producto.nombre,
-                "variante": f"{linea.variante.origen} - {linea.variante.diseno}",
+                "variante": linea.variante.descripcion,
                 "metodo": linea.sale.metodo_pago,
                 "cantidad": linea.cantidad,
                 "precio_unitario": linea.precio_unitario,

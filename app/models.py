@@ -53,6 +53,11 @@ class Variante(db.Model):
     # empaquetado anidado, que guardaban aquí su factor de conversión.
     multiplicador = db.Column(db.Float, default=1.0)
 
+    @property
+    def descripcion(self):
+        """'Perú - Mariposa', sin los datos que no se llenaron."""
+        return " - ".join(dato for dato in (self.origen, self.diseno) if dato)
+
 
 class Sale(db.Model):
     """Cabecera de una venta."""

@@ -1,9 +1,12 @@
 {% extends 'base.html' %}
 
+{% block titulo %}Reportes{% endblock %}
+
 {% block content %}
+<h1 class="h2 mb-4">Reportes</h1>
 <div class="row g-4 mb-4">
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm bg-primary text-white h-100">
+        <div class="card border-0 shadow-sm metrica h-100">
             <div class="card-body p-4">
                 <h6 class="text-uppercase opacity-75 fw-bold ls-1">Ingresos Totales (Hoy)</h6>
                 <div class="display-5 fw-bold mb-1" id="cardIncome">S/ 0.00</div>
@@ -12,7 +15,7 @@
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm bg-success text-white h-100">
+        <div class="card border-0 shadow-sm metrica h-100">
             <div class="card-body p-4">
                 <h6 class="text-uppercase opacity-75 fw-bold ls-1">Ganancia Neta (Hoy)</h6>
                 <div class="display-5 fw-bold mb-1" id="cardProfit">S/ 0.00</div>
@@ -21,7 +24,7 @@
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm bg-info text-white h-100">
+        <div class="card border-0 shadow-sm metrica h-100">
             <div class="card-body p-4">
                 <h6 class="text-uppercase opacity-75 fw-bold ls-1">Ticket Promedio</h6>
                 <div class="display-5 fw-bold mb-1" id="cardTicket">S/ 0.00</div>
@@ -35,7 +38,7 @@
     <!-- Chart 1: Today vs Yesterday -->
     <div class="col-md-4">
         <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white fw-bold">Ventas: Hoy vs Ayer</div>
+            <div class="card-header bg-white fw-bold">Ventas: ayer y hoy</div>
             <div class="card-body">
                 <canvas id="chartComparison"></canvas>
             </div>
@@ -78,7 +81,7 @@
 <!-- Critical Stock Alert -->
 <div class="card border-0 shadow-sm border-start border-danger border-4">
     <div class="card-header bg-white fw-bold text-danger">
-        <i class="fas fa-exclamation-triangle me-2"></i>Alertas de Stock Crítico (< 15 unidades) </div>
+        <i class="fas fa-exclamation-triangle me-2"></i>Alertas de Stock Crítico (menos de 15 unidades) </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-striped mb-0">
@@ -101,7 +104,7 @@
     {% endblock %}
 
     {% block scripts %}
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', loadReports);
 
@@ -131,8 +134,8 @@
                     data.alerts.forEach(item => {
                         tbody.innerHTML += `
                         <tr>
-                            <td class="fw-bold text-dark">${item.producto}</td>
-                            <td class="text-muted small">${item.variante}</td>
+                            <td class="fw-bold text-dark">${escapar(item.producto)}</td>
+                            <td class="text-muted small">${escapar(item.variante)}</td>
                             <td class="text-danger fw-bold text-center">${item.stock} un.</td>
                             <td class="text-end"><span class="badge bg-danger rounded-pill">Reabastecer</span></td>
                         </tr>
@@ -161,7 +164,7 @@
                         datasets: [{
                             label: 'Ventas (S/)',
                             data: [data.charts.comparison.yesterday, data.charts.comparison.today],
-                            backgroundColor: ['#9ca3af', '#4f46e5'],
+                            backgroundColor: ['#9ca3af', '#3257d6'],
                             borderRadius: 6,
                             barThickness: 50
                         }]
@@ -182,8 +185,8 @@
                         datasets: [{
                             label: 'Ventas Diarias',
                             data: data.charts.trend.values,
-                            borderColor: '#4f46e5',
-                            backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                            borderColor: '#3257d6',
+                            backgroundColor: 'rgba(50, 87, 214, 0.1)',
                             borderWidth: 2,
                             tension: 0.3,
                             fill: true,
@@ -206,8 +209,8 @@
                         datasets: [{
                             data: data.charts.categories.values,
                             backgroundColor: [
-                                '#4f46e5', '#10b981', '#f59e0b', '#ef4444',
-                                '#8b5cf6', '#ec4899', '#6366f1'
+                                '#3257d6', '#e0922f', '#1f8a6d', '#c8453b',
+                                '#6b7690', '#8faeff', '#8a5a2b'
                             ],
                             borderWidth: 2,
                             hoverOffset: 10
@@ -230,7 +233,7 @@
                         datasets: [{
                             label: 'Unidades',
                             data: data.charts.top5.values,
-                            backgroundColor: '#10b981', // Green for success
+                            backgroundColor: '#1f8a6d',
                             borderRadius: 4,
                             barThickness: 20
                         }]
@@ -244,8 +247,7 @@
                 });
 
             } catch (error) {
-                console.error("Error loading reports data:", error);
-                // Optional: Show error in UI
+                aviso('stockAlertBody', 4);
             }
         }
 

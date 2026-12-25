@@ -5,10 +5,11 @@ elemento en uso no se puede borrar: se responde 400 con el motivo, en lugar
 de dejar productos apuntando a una categoría inexistente.
 """
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify
 
 from app.extensions import db
 from app.models import Categoria, Origen, Producto, Variante
+from app.servicios.validacion import DatoInvalido, cuerpo_json, texto
 
 bp = Blueprint("catalogos", __name__)
 
@@ -26,9 +27,10 @@ def get_options():
 
 @bp.route("/api/category", methods=["POST"])
 def add_category():
-    nombre = request.json.get("nombre")
-    if not nombre:
-        return jsonify({"success": False}), 400
+    try:
+        nombre = texto(cuerpo_json().get("nombre"), "nombre", 50)
+    except DatoInvalido as error:
+        return jsonify({"success": False, "message": str(error)}), 400
 
     if Categoria.query.filter_by(nombre=nombre).first():
         return jsonify({"success": True, "message": "Ya existe"})
@@ -40,9 +42,10 @@ def add_category():
 
 @bp.route("/api/origin", methods=["POST"])
 def add_origin():
-    nombre = request.json.get("nombre")
-    if not nombre:
-        return jsonify({"success": False}), 400
+    try:
+        nombre = texto(cuerpo_json().get("nombre"), "nombre", 50)
+    except DatoInvalido as error:
+        return jsonify({"success": False, "message": str(error)}), 400
 
     if Origen.query.filter_by(nombre=nombre).first():
         return jsonify({"success": True, "message": "Ya existe"})

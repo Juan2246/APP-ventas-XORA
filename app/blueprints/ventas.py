@@ -1,6 +1,6 @@
 """Punto de venta: búsqueda de artículos y registro de la venta."""
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 
 from app.extensions import db
 from app.models import Producto, Sale, SaleDetail, Variante
@@ -14,6 +14,13 @@ from app.servicios.unidades import (
     multiplicador,
     planchas_por_caja,
     separar_referencia,
+)
+from app.servicios.validacion import (
+    DatoInvalido,
+    cuerpo_json,
+    entero,
+    numero,
+    texto,
 )
 
 bp = Blueprint("ventas", __name__)
@@ -127,6 +134,24 @@ def _variantes_hermanas(variante):
     )
 
 
+def _leer_linea(linea):
+    """Valida una línea del carrito: variante, unidad, cantidad y precio."""
+    if not isinstance(linea, dict):
+        raise DatoInvalido("Uno de los productos no es válido.")
+    try:
+        id_variante, unidad = separar_referencia(linea.get("id"))
+    except ValueError:
+        raise DatoInvalido("Uno de los productos no es válido.") from None
+    if unidad not in (CAJA, PLANCHA, CAJETILLA):
+        raise DatoInvalido("La unidad de venta no existe.")
+    return (
+        id_variante,
+        unidad,
+        entero(linea.get("cantidad"), "cantidad", minimo=1),
+        numero(linea.get("precio"), "precio"),
+    )
+
+
 @bp.route("/process_sale", methods=["POST"])
 def process_sale():
     """Registra una venta y descuenta el stock de cada línea.
@@ -134,26 +159,33 @@ def process_sale():
     Todo ocurre en una sola transacción: si una línea no tiene existencias
     suficientes, se revierte la venta completa y no se descuenta nada.
     """
-    datos = request.json
     try:
-        venta = Sale(total=datos["total"], metodo_pago=datos["metodo_pago"])
+        datos = cuerpo_json()
+        lineas = datos.get("items")
+        if not isinstance(lineas, list) or not lineas:
+            raise DatoInvalido("La venta no tiene productos.")
+
+        venta = Sale(
+            total=0, metodo_pago=texto(datos.get("metodo_pago"), "método de pago", 50)
+        )
         db.session.add(venta)
         db.session.flush()
 
-        for linea in datos["items"]:
-            id_variante, unidad = separar_referencia(linea["id"])
+        total = 0
+        for linea in lineas:
+            id_variante, unidad, cantidad, precio = _leer_linea(linea)
 
             variante = db.session.get(Variante, id_variante)
             if not variante:
-                raise Exception(f"Variante {linea['id']} no encontrada")
+                raise DatoInvalido("Uno de los productos ya no existe.")
 
             producto = variante.producto
             factor = multiplicador(producto, unidad)
-            unidades_base = linea["cantidad"] * factor
+            unidades_base = cantidad * factor
 
             if variante.stock < unidades_base:
                 disponible = int(variante.stock // factor)
-                raise Exception(
+                raise DatoInvalido(
                     f"Stock insuficiente para {producto.nombre} ({unidad}). "
                     f"Disponible: {disponible}"
                 )
@@ -166,17 +198,25 @@ def process_sale():
                 SaleDetail(
                     sale_id=venta.id,
                     variante_id=variante.id,
-                    cantidad=linea["cantidad"],
-                    precio_unitario=linea["precio"],
+                    cantidad=cantidad,
+                    precio_unitario=precio,
                     # El coste se escala a la unidad vendida para que la
                     # ganancia se calcule restando precio menos coste.
                     costo_unitario=variante.precio_costo * factor,
                 )
             )
+            total += precio * cantidad
 
+        # El total se calcula aquí: es el que alimenta los reportes.
+        venta.total = round(total, 2)
         db.session.commit()
         return jsonify({"success": True, "message": "Venta procesada correctamente"})
 
-    except Exception as error:
+    except DatoInvalido as error:
         db.session.rollback()
         return jsonify({"success": False, "message": str(error)}), 400
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception("No se pudo registrar la venta")
+        mensaje = "No se pudo registrar la venta. No se descontó nada."
+        return jsonify({"success": False, "message": mensaje}), 500
